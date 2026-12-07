@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import auth, browse, health
+from app.api.routes import auth, browse, fileops, health
 from app.core.config import settings
 from app.core.responses import http_error_handler
 from app.services.seed import seed_if_empty
@@ -33,6 +33,7 @@ app.add_exception_handler(HTTPException, http_error_handler)
 app.include_router(health.router)
 app.include_router(auth.router)       # TV1
 app.include_router(browse.router)     # TV2
+app.include_router(fileops.router)    # TV3
 
 # Phần giao diện (HTML/CSS/JS) phục vụ luôn từ server, mở http://localhost:8000
 if WEB_DIR.exists():
