@@ -68,13 +68,21 @@ def upload(path: str = Form(""), files: list[UploadFile] = File(...),
     limit = settings.max_upload_mb * 1024 * 1024
     quota = settings.quota_mb * 1024 * 1024
 
-    saved = []
+    saved, skipped = [], []
     with upload_lock:  # mỗi lúc chỉ 1 lượt upload được tính dung lượng và ghi file
         used = used_bytes()  # đã dùng bao nhiêu trước khi tải lên
         for up in files:
-            name = check_name(Path(up.filename or "").name)
+            raw_name = Path(up.filename or "").name
+            if raw_name.startswith("."):
+                # File ẩn (.DS_Store của macOS, .gitignore...) thì bỏ qua,
+                # không để cả lượt tải lên bị hỏng vì 1 file ẩn
+                skipped.append(raw_name)
+                continue
+            name = check_name(raw_name)
             target = unique_name(folder, name)
-            part = target.with_name(target.name + ".part")  # ghi ra file tạm trước
+            # File tạm tên bắt đầu bằng dấu chấm -> bị ẩn khỏi danh sách,
+            # người khác không thấy file đang ghi dở
+            part = target.with_name("." + target.name + ".part")
             written = 0
             try:
                 with open(part, "wb") as out:
@@ -94,7 +102,7 @@ def upload(path: str = Form(""), files: list[UploadFile] = File(...),
             used += written
             log_action(user["username"], "upload", to_rel(target))
             saved.append({"path": to_rel(target), "size": written})
-    return ok({"files": saved})
+    return ok({"files": saved, "skipped": skipped})
 
 
 @router.get("/download")
@@ -113,8 +121,15 @@ def raw(path: str, user: dict = Depends(current_user)):
     if target.is_dir():
         raise HTTPException(400, "Không xem trước được thư mục")
     media = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-    return FileResponse(target, media_type=media,
-                        content_disposition_type="inline", filename=target.name)
+    # File .svg/.html có thể chứa script. "sandbox" bắt trình duyệt chạy trang trong hộp cát:
+    # script không đọc được cookie, không gọi được API thay người đang đăng nhập.
+    headers = {"X-Content-Type-Options": "nosniff"}
+    if media == "image/svg+xml" or not media.startswith(INLINE_TYPES):
+        headers["Content-Security-Policy"] = "sandbox"
+    # Loại không xem trước được (html, zip...) thì tải về chứ không mở trên trình duyệt
+    kind = "inline" if media.startswith(INLINE_TYPES) else "attachment"
+    return FileResponse(target, media_type=media, headers=headers,
+                        content_disposition_type=kind, filename=target.name)
 
 
 @router.get("/preview")
@@ -147,7 +162,8 @@ def make_zip(items: list[str], name: str, user: dict):
     # Thêm "./" phía trước để file tên bắt đầu bằng "-" không bị zip hiểu nhầm là tùy chọn
     args = ["./" + item for item in items]
     result = subprocess.run(
-        ["zip", "-r", "-q", str(zip_path), *args, "-x", f"*{TRASH_DIR}*"],
+        # -x: bỏ thư mục thùng rác (chỉ đúng thư mục .trash ở gốc, không bỏ nhầm file khác)
+        ["zip", "-r", "-q", str(zip_path), *args, "-x", f"{TRASH_DIR}/*", f"./{TRASH_DIR}/*"],
         cwd=root_dir(), capture_output=True, timeout=120,
     )
     if result.returncode != 0:

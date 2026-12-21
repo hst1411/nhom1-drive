@@ -12,9 +12,13 @@
 #     test_zip_many_chan_duong_dan_ngoai_va_thung_rac()
 #     test_zip_many_khach_duoc_tai_va_thieu_tham_so()
 #     test_hai_luot_upload_cung_luc_khong_vuot_han_muc(), test_zip_many_toi_da_200_muc()
+#     test_upload_bo_qua_file_an_khong_hong_ca_luot(), test_file_tam_khi_upload_bi_an()
+#     test_raw_svg_html_khong_chay_duoc_script(), test_raw_anh_pdf_van_xem_truc_tiep()
+#     test_zip_khong_bo_nham_file_co_chu_trash()
 # ========================================================================
 import io
 import zipfile
+from pathlib import Path
 
 from app.core.config import settings
 from app.core.security import root_dir
@@ -180,3 +184,58 @@ def test_zip_many_toi_da_200_muc(admin):
     r = admin.get("/api/zip-many", params=[("paths", "b.md")] * 201)
     assert r.status_code == 400
     assert "200" in r.json()["error"]
+
+
+# ---------- Rà soát sau khi gộp (21/12) ----------
+
+def test_upload_bo_qua_file_an_khong_hong_ca_luot(admin):
+    # macOS tự sinh .DS_Store trong mọi thư mục: trước đây cả lượt tải bị lỗi 400
+    files = [("files", (".DS_Store", b"x", "application/octet-stream")),
+             ("files", ("anh.png", b"png", "image/png"))]
+    r = admin.post("/api/upload", data={"path": ""}, files=files)
+    assert r.status_code == 200
+    assert r.json()["data"]["skipped"] == [".DS_Store"]
+    assert (root_dir() / "anh.png").exists()
+    assert not (root_dir() / ".DS_Store").exists()
+
+
+def test_file_tam_khi_upload_bi_an(admin, monkeypatch):
+    # File đang ghi dở phải bắt đầu bằng dấu chấm để không hiện trong danh sách
+    from app.api.routes import transfer
+    ten_file_tam = []
+    rename_that = transfer.os.rename
+
+    def ghi_lai(src, dst):
+        ten_file_tam.append(Path(src).name)
+        rename_that(src, dst)
+
+    monkeypatch.setattr(transfer.os, "rename", ghi_lai)
+    admin.post("/api/upload", data={"path": ""},
+               files=[("files", ("x.txt", b"1", "text/plain"))])
+    assert ten_file_tam == [".x.txt.part"]
+
+
+def test_raw_svg_html_khong_chay_duoc_script(admin):
+    files = [("files", ("a.svg", b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>", "image/svg+xml")),
+             ("files", ("a.html", b"<script>alert(1)</script>", "text/html"))]
+    admin.post("/api/upload", data={"path": ""}, files=files)
+    svg = admin.get("/api/raw", params={"path": "a.svg"})
+    assert svg.headers["content-security-policy"] == "sandbox"
+    html = admin.get("/api/raw", params={"path": "a.html"})
+    assert html.headers["content-security-policy"] == "sandbox"
+    assert html.headers["content-disposition"].startswith("attachment")
+
+
+def test_raw_anh_pdf_van_xem_truc_tiep(admin):
+    admin.post("/api/upload", data={"path": ""},
+               files=[("files", ("a.pdf", b"%PDF-1.4", "application/pdf"))])
+    r = admin.get("/api/raw", params={"path": "a.pdf"})
+    assert r.headers["content-disposition"].startswith("inline")
+    assert "content-security-policy" not in r.headers
+
+
+def test_zip_khong_bo_nham_file_co_chu_trash(admin):
+    (root_dir() / "docs" / "ghi.trash.txt").write_text("giu lai", encoding="utf-8")
+    r = admin.get("/api/zip", params={"path": "docs"})
+    names = zipfile.ZipFile(io.BytesIO(r.content)).namelist()
+    assert "docs/ghi.trash.txt" in names

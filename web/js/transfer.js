@@ -2,8 +2,8 @@
 // Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
 // File      : web/js/transfer.js
 // Các phần  :
-//     Transfer: uploadTo, upload, uploadFolder, progressRow, download, downloadMany, preview
-//               closePreview, loadUsage
+//     Transfer: uploadTo, isHidden, upload, uploadFolder, progressRow, download, downloadMany
+//               preview, closePreview, loadUsage
 // ========================================================================
 
 const Transfer = {
@@ -28,8 +28,11 @@ const Transfer = {
     });
   },
 
+  // File ẩn (tên bắt đầu bằng dấu chấm, vd .DS_Store của macOS) thì không tải lên
+  isHidden(path) { return path.split("/").some(p => p.startsWith(".")); },
+
   async upload(files) {
-    files = [...files];
+    files = [...files].filter(f => !this.isHidden(f.name));
     if (!files.length) return;
     try {
       const data = await this.uploadTo(App.state.path, files);
@@ -40,7 +43,7 @@ const Transfer = {
 
   // Tải cả thư mục: tạo lại các thư mục con trước, rồi tải file vào đúng chỗ
   async uploadFolder(files) {
-    files = [...files];
+    files = [...files].filter(f => !this.isHidden(f.webkitRelativePath));
     if (!files.length) return;
     const base = App.state.path;
     const join = (a, b) => (a ? a + "/" + b : b);
