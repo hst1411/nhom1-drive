@@ -2,7 +2,7 @@
 # Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
 # File      : server/app/core/logger.py
 # Các phần  :
-#     _log_path(), log_action(), read_logs()
+#     _log_path(), _clean(), log_action(), read_logs()
 # ========================================================================
 # Ghi nhật ký mọi thao tác sửa đổi vào 1 file text.
 # Nhiều request có thể ghi cùng lúc -> khóa file bằng fcntl.flock (Linux)
@@ -20,8 +20,15 @@ def _log_path() -> Path:
     return path
 
 
+def _clean(text: str) -> str:
+    """Mỗi dòng nhật ký là 5 cột ngăn bằng tab. Bỏ tab/xuống dòng trong dữ liệu người dùng
+    gửi lên (vd tên đăng nhập), để không ai chèn được dòng nhật ký giả."""
+    return str(text).replace("\t", " ").replace("\r", " ").replace("\n", " ")
+
+
 def log_action(username: str, action: str, target: str, result: str = "OK") -> None:
-    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')}\t{username}\t{action}\t{target}\t{result}\n"
+    cols = [time.strftime('%Y-%m-%d %H:%M:%S'), username, action, target, result]
+    line = "\t".join(_clean(c) for c in cols) + "\n"
     with open(_log_path(), "a", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         f.write(line)

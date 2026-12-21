@@ -8,6 +8,8 @@
 #     test_chua_dang_nhap_bi_chan(), test_chan_duong_dan_ra_ngoai()
 #     test_chan_symlink_tro_ra_ngoai(), test_chan_vao_thung_rac_truc_tiep()
 #     test_khach_khong_duoc_sua(), test_nhat_ky(), test_dang_xuat()
+#     test_ten_co_ky_tu_dieu_khien_bi_chan(), test_duong_dan_co_ky_tu_rong()
+#     test_khong_chen_duoc_dong_nhat_ky_gia(), test_nhat_ky_gioi_han_so_dong()
 # ========================================================================
 import time
 from unittest.mock import patch
@@ -116,3 +118,30 @@ def test_nhat_ky(admin, guest):
 def test_dang_xuat(admin):
     admin.post("/api/logout")
     assert admin.get("/api/me").status_code == 401
+
+
+# ---------- Rà soát sau khi gộp (21/12) ----------
+
+def test_ten_co_ky_tu_dieu_khien_bi_chan(admin):
+    for ten in ["a\nb", "a\tb", "a\x7fb"]:
+        assert admin.post("/api/mkdir", json={"path": "", "name": ten}).status_code == 400
+
+
+def test_duong_dan_co_ky_tu_rong(admin):
+    assert admin.get("/api/info", params={"path": "a\x00b"}).status_code == 400
+
+
+def test_khong_chen_duoc_dong_nhat_ky_gia(admin):
+    from app.core.logger import _log_path
+    truoc = len(_log_path().read_text(encoding="utf-8").splitlines())
+    gia = "x\n2099-01-01 00:00:00\tadmin\tdelete_forever\tALL"
+    TestClient(app).post("/api/login", json={"username": gia, "password": "sai"})
+    dong = _log_path().read_text(encoding="utf-8").splitlines()
+    assert len(dong) == truoc + 1                     # chỉ thêm đúng 1 dòng
+    assert dong[-1].count("\t") == 4                  # vẫn đủ 5 cột
+
+
+def test_nhat_ky_gioi_han_so_dong(admin):
+    admin.post("/api/mkdir", json={"path": "", "name": "m1"})
+    assert len(admin.get("/api/logs", params={"limit": 0}).json()["data"]) == 1
+    assert len(admin.get("/api/logs", params={"limit": 1}).json()["data"]) == 1

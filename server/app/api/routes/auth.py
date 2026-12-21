@@ -52,4 +52,5 @@ def me(user: dict = Depends(auth.current_user)):
 
 @router.get("/logs")
 def logs(limit: int = 200, user: dict = Depends(auth.require_admin)):
+    limit = max(1, min(limit, 1000))  # giới hạn 1..1000 dòng
     return ok(read_logs(limit))

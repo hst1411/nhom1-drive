@@ -24,6 +24,8 @@ def root_dir() -> Path:
 
 def safe_path(rel: str | None, allow_trash: bool = False) -> Path:
     rel = (rel or "").strip().replace("\\", "/").lstrip("/")
+    if "\x00" in rel:  # ký tự rỗng: hệ điều hành không cho dùng trong tên file
+        raise HTTPException(400, "Đường dẫn không hợp lệ")
     base = root_dir()
     target = (base / rel).resolve()
 
@@ -49,6 +51,8 @@ def check_name(name: str) -> str:
     name = (name or "").strip()
     if not name or name in (".", "..") or "/" in name or "\\" in name:
         raise HTTPException(400, "Tên không hợp lệ")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in name):
+        raise HTTPException(400, "Tên không được chứa ký tự điều khiển (xuống dòng, tab...)")
     if name.startswith("."):
         raise HTTPException(400, "Tên không được bắt đầu bằng dấu chấm")
     if len(name.encode("utf-8")) > 255:
