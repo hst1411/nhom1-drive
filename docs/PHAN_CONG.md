@@ -4,11 +4,13 @@
 
 | Thành viên | Vai trò | Số file phụ trách | Số test tự động |
 |---|---|---|---|
-| **TV1 – Phạm Hằng** | Nền tảng và bảo mật | 13 | 12 |
-| **TV2 – Hạnh** | Duyệt thư mục và giao diện chung | 5 | 7 |
-| **TV3 – Anh Thư** | Thao tác file | 5 | 14 |
-| **TV4 – Hải Anh** | Tải lên, tải xuống và kiểm thử | 4 | 18 |
-| | **Tổng** | **27** | **51** |
+| **TV1 – Phạm Hằng** | Nền tảng và bảo mật | 13 | 16 |
+| **TV2 – Hạnh** | Duyệt thư mục và giao diện chung | 5 | 8 |
+| **TV3 – Anh Thư** | Thao tác file | 5 | 18 |
+| **TV4 – Hải Anh** | Tải lên, tải xuống và kiểm thử | 5 | 27 |
+| | **Tổng** | **28** | **69** |
+
+Số test tính theo file test của từng người; một số test trong file của TV1, TV2, TV3 do TV4 viết thêm khi rà soát (xem mục TV4).
 
 Mỗi file code đều ghi ở dòng đầu: người phụ trách, đường dẫn file và các phần (hàm, API) trong file.
 Lịch sử commit cũng chia theo thành viên: mỗi commit bắt đầu bằng `TVx (Tên) –`, xem bằng
@@ -109,29 +111,34 @@ Lịch sử commit cũng chia theo thành viên: mỗi commit bắt đầu bằn
 
 | Loại | File |
 |---|---|
-| Server | `server/app/api/routes/transfer.py` |
+| Server | `server/app/api/routes/transfer.py`, `server/app/services/quota.py` |
 | Giao diện | `web/js/transfer.js` |
 | Test | `server/tests/test_transfer.py`, `server/tests/conftest.py` (khung kiểm thử dùng chung) |
 
 **Chức năng**
 
-1. Tải lên nhiều file, cả thư mục, kéo thả, có thanh tiến độ; ghi ra file `.part` rồi mới đổi tên.
+1. Tải lên nhiều file, cả thư mục, kéo thả, có thanh tiến độ; ghi ra file tạm ẩn `.tên.part` rồi mới đổi tên. File ẩn như `.DS_Store` được bỏ qua.
 2. Tải xuống, xem trước ảnh, PDF, video, file văn bản.
 3. Tải thư mục dạng `.zip`, nén bằng tiến trình con.
 4. Thanh dung lượng theo loại file.
 
 **Nâng cấp**
 
-- Chặn tải lên khi Drive vượt hạn mức 1GB; mutex để hai người tải lên cùng lúc không vượt hạn mức.
+- Hạn mức 1GB cho cả Drive (`services/quota.py`): chặn tải lên, sao chép, khôi phục từ thùng rác và lưu file khi vượt; mutex để hai thao tác cùng lúc không vượt hạn mức.
 - Chọn nhiều mục rồi tải chung 1 file `.zip` (tối đa 200 mục).
 
 **Kiểm thử tích hợp**
 
-- Gộp code cả nhóm, chạy 51 test tự động và 37 ca bấm thử trên trình duyệt (Ubuntu 22.04 và 24.04).
+- Gộp code cả nhóm, chạy 69 test tự động và 38 ca bấm thử trên trình duyệt (Ubuntu 22.04 và 24.04).
 - Tìm và sửa lỗi giao diện TV2 (không bấm chọn được file, mất CSS nền, tràn ngang trên điện thoại).
 - Tìm và sửa lỗi "Thay thế" của TV3 làm mất dữ liệu khi thư mục đích chứa mục nguồn.
 - Sửa test cho khớp đăng nhập mới của TV1; thêm `zip` vào hướng dẫn cài trên Ubuntu.
+- Rà soát lại toàn bộ code (21/12), sửa và viết test cho từng lỗi:
+  - Tải thư mục có file ẩn (`.DS_Store`) bị lỗi cả lượt; file tạm `.part` hiện trong danh sách; `/api/raw` cho chạy script trong `.svg`/`.html`; zip bỏ nhầm file có chữ `.trash` và đi theo symlink ra ngoài (phần TV4).
+  - Sao chép, khôi phục, lưu file vượt được hạn mức; chọn cả thư mục lẫn mục con bên trong thì xóa/di chuyển lỗi giữa chừng; khôi phục khi chỗ cũ đã thành file (phần TV3).
+  - Tên file có ký tự xuống dòng/tab, đường dẫn có ký tự rỗng, chèn được dòng nhật ký giả qua ô tên đăng nhập; `run.sh` mở cho cả mạng LAN với mật khẩu demo (phần TV1).
+  - Sắp xếp tên thiếu chữ f/j/w/z, chữ số đứng sau chữ cái (phần TV2).
 
 **API:** `POST /api/upload`, `GET /api/download`, `GET /api/raw`, `GET /api/preview`, `GET /api/zip`, `GET /api/zip-many`, `GET /api/usage`
 
-**Kiến thức Hệ điều hành:** `fork` + `exec` + `waitpid` (nén zip), `rename` nguyên tử (ghi file an toàn), `statvfs` (dung lượng ổ đĩa), mutex và vùng găng (hạn mức khi tải lên cùng lúc).
+**Kiến thức Hệ điều hành:** `fork` + `exec` + `waitpid` (nén zip), `rename` nguyên tử (ghi file an toàn), `statvfs` (dung lượng ổ đĩa), mutex và vùng găng (hạn mức khi nhiều thao tác cùng lúc), symlink.

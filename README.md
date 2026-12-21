@@ -21,7 +21,8 @@ cd nhom1-drive
 bash run.sh
 ```
 
-Lần đầu `run.sh` tự tạo môi trường ảo và cài thư viện. Mở <http://localhost:8000>:
+Lần đầu `run.sh` tự tạo môi trường ảo và cài thư viện. Mở <http://localhost:8000>
+(mặc định server chỉ mở trên chính máy này; muốn máy khác trong mạng LAN vào được thì chạy `HOST=0.0.0.0 bash run.sh`):
 
 | Tài khoản | Mật khẩu | Quyền |
 |---|---|---|
@@ -52,7 +53,7 @@ Tài liệu API tự sinh: <http://localhost:8000/docs>
 - Sửa file văn bản ngay trên web, **có khóa**: người khác đang sửa thì không mở được (mã 423)
 - Tải lên nhiều file / cả thư mục / kéo thả, có thanh tiến độ
 - Tải xuống, tải thư mục dạng `.zip`, chọn nhiều mục rồi tải chung 1 file `.zip` (nén bằng tiến trình con)
-- Hạn mức 1GB cho cả Drive: vượt thì chặn tải lên
+- Hạn mức 1GB cho cả Drive: vượt thì chặn tải lên, sao chép, khôi phục và lưu file
 - Xem trước ảnh, PDF, video, âm thanh, file văn bản
 - Thanh dung lượng theo loại file, nhật ký hoạt động (chỉ admin)
 - Chặn truy cập ra ngoài thư mục gốc (`../../etc/passwd` bị chặn 403)
@@ -64,7 +65,7 @@ Tài liệu API tự sinh: <http://localhost:8000/docs>
 | **TV1 – Phạm Hằng** | Nền tảng và bảo mật | `main.py`, `core/*`, `services/seed.py`, `api/routes/auth.py`, `api/routes/health.py`, `users.json` | `js/api.js` | `test_security.py`, `test_health.py` |
 | **TV2 – Hạnh** | Duyệt thư mục và giao diện chung | `api/routes/browse.py` | `index.html`, `css/style.css`, `js/browse.js` | `test_browse.py` |
 | **TV3 – Anh Thư** | Thao tác file | `api/routes/fileops.py`, `services/locks.py`, `services/trash.py` | `js/fileops.js` | `test_fileops.py` |
-| **TV4 – Hải Anh** | Tải lên, tải xuống và kiểm thử | `api/routes/transfer.py` | `js/transfer.js` | `test_transfer.py`, `conftest.py` |
+| **TV4 – Hải Anh** | Tải lên, tải xuống và kiểm thử | `api/routes/transfer.py`, `services/quota.py` | `js/transfer.js` | `test_transfer.py`, `conftest.py` |
 
 Chi tiết chức năng, nâng cấp, API và kiến thức Hệ điều hành của từng người: [docs/PHAN_CONG.md](docs/PHAN_CONG.md).
 Đầu mỗi file code đều ghi người phụ trách và các phần trong file.
@@ -83,7 +84,7 @@ git log --oneline --reverse
 | Tạo thư mục | `Path.mkdir` | `mkdir` | Hệ thống file |
 | Khóa file khi ghi nhật ký / lưu file | `fcntl.flock` | `flock` (khóa đọc chung, khóa ghi riêng) | Đồng bộ |
 | Bảng phiên đăng nhập, bảng khóa, thùng rác | `threading.Lock` | Mutex, critical section | Đồng bộ |
-| Hai người tải lên cùng lúc không vượt hạn mức | `threading.Lock` quanh đoạn tính dung lượng + ghi file | Mutex, race condition | Đồng bộ |
+| Hai thao tác cùng lúc (tải lên, sao chép, khôi phục, lưu) không vượt hạn mức | `threading.Lock` quanh đoạn tính dung lượng + ghi file | Mutex, race condition | Đồng bộ |
 | Nén .zip | `subprocess.run(["zip", ...])` | `fork` + `exec` + `waitpid` | Tiến trình |
 | Dung lượng ổ đĩa | `shutil.disk_usage` | `statvfs` | Hệ thống file |
 | Server xử lý nhiều người cùng lúc | uvicorn + thread pool | Đa luồng | Luồng |

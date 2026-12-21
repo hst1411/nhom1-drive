@@ -26,9 +26,9 @@ Riêng `download`, `raw`, `zip` trả về file.
 | POST | `/api/lock` | `{path}` (lấy khóa + đọc nội dung) | admin | TV3 |
 | POST | `/api/save` | `{path, content}` (phải đang giữ khóa) | admin | TV3 |
 | POST | `/api/unlock` | `{path}` | admin | TV3 |
-| POST | `/api/upload` | form: `path`, `files` (nhiều file) | admin | TV4 |
+| POST | `/api/upload` | form: `path`, `files` (nhiều file). Trả `{files, skipped}`: file ẩn (tên bắt đầu bằng dấu chấm) được bỏ qua | admin | TV4 |
 | GET | `/api/download` | `path` | đăng nhập | TV4 |
-| GET | `/api/raw` | `path` (hiển thị trong trình duyệt) | đăng nhập | TV4 |
+| GET | `/api/raw` | `path` (ảnh, PDF, video, âm thanh hiển thị trong trình duyệt; loại khác thì tải về; `.svg` chạy trong sandbox) | đăng nhập | TV4 |
 | GET | `/api/preview` | `path` | đăng nhập | TV4 |
 | GET | `/api/zip` | `path` (thư mục) | đăng nhập | TV4 |
 | GET | `/api/zip-many` | `paths` lặp lại, vd. `?paths=a.txt&paths=Anh` (tối đa 200 mục) | đăng nhập | TV4 |
@@ -43,5 +43,5 @@ Riêng `download`, `raw`, `zip` trả về file.
 | 403 | Không có quyền | Khách bấm xóa, đường dẫn `../../etc` |
 | 404 | Không tìm thấy | File đã bị người khác xóa |
 | 409 | Trùng tên | Tạo thư mục đã có |
-| 413 | File quá lớn | Upload vượt 50MB một file, hoặc vượt hạn mức 1GB của cả Drive |
+| 413 | File quá lớn | Upload vượt 50MB một file, hoặc tải lên/sao chép/khôi phục/lưu làm vượt hạn mức 1GB của cả Drive |
 | 423 | Đang bị khóa | Người khác đang sửa file |
