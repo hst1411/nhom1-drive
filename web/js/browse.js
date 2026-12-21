@@ -157,6 +157,7 @@ const App = {
       const ext = it.name.split(".").pop().toLowerCase();
       return !it.is_dir && extensions[type]?.includes(ext);
     });
+    this.state.visible = filteredItems;  // data-i trỏ vào danh sách đang hiện, không phải items gốc
     list.classList.toggle("grid-view", layout === "grid");
     if (!filteredItems.length) {
       list.innerHTML = `<div class="empty">${view === "search" ? "Không tìm thấy kết quả nào" : "Thư mục trống." + (Auth.isAdmin() ? " Kéo thả file vào đây để tải lên." : "")}</div>`;
@@ -171,7 +172,7 @@ const App = {
       ${this.header("size", "Kích thước")}
    </tr></thead><tbody>
       ${filteredItems.map((it, i) => `
-        <tr class="row ${this.state.selected.has(it.path) ? "sel" : ""}" data-i="${it}">
+        <tr class="row ${this.state.selected.has(it.path) ? "sel" : ""}" data-i="${i}">
         <td class="name"><div class="nm">${this.icon(it)}<span class="n">${UI.esc(it.name)}</span></div></td>
         ${search ? `<td class="hide-sm muted">${UI.esc(it.path.split("/").slice(0, -1).join("/") || "Drive của tôi")}</td>` : ""}
         <td class="hide-sm muted">${UI.time(it.mtime)}</td>
@@ -181,7 +182,7 @@ const App = {
     this.renderToolbar(filteredItems.length);
   },
 
-  itemOf(row) { return this.state.items[+row.dataset.i]; },
+  itemOf(row) { return (this.state.visible || this.state.items)[+row.dataset.i]; },
   selectedItems() { return this.state.items.filter(it => this.state.selected.has(it.path)); },
 
   onClick(e) {
@@ -197,7 +198,7 @@ const App = {
     const item = this.itemOf(row), sel = this.state.selected;
     if (e.shiftKey && this.lastClicked != null) {        // Shift: chọn cả đoạn
       const [a, b] = [this.lastClicked, +row.dataset.i].sort((x, y) => x - y);
-      for (let i = a; i <= b; i++) sel.add(this.state.items[i].path);
+      for (let i = a; i <= b; i++) sel.add((this.state.visible || this.state.items)[i].path);
     } else if (e.ctrlKey || e.metaKey) {                   // Ctrl/Cmd: chọn thêm
       sel.has(item.path) ? sel.delete(item.path) : sel.add(item.path);
     } else {
