@@ -22,24 +22,29 @@ from app.core.responses import ok
 from app.core.security import must_exist, root_dir, safe_path, to_rel
 from app.services import locks
 
-# Sắp xếp tên theo bảng chữ cái tiếng Việt
+# Sắp xếp tên theo bảng chữ cái tiếng Việt (thêm f, j, w, z cho tên tiếng Anh)
+ALPHABET = "aăâbcdđeêfghijklmnoôơpqrstuưvwxyz"
+TONES = {"\u0301": 1, "\u0300": 2, "\u0309": 3, "\u0303": 4, "\u0323": 5}  # sắc huyền hỏi ngã nặng
+
+
 def vietnamese_sort_key(text):
-    alphabet = "aăâbcdđeêghiklmnoôơpqrstuưvxy"
-    tones = {"\u0301": 1, "\u0300": 2, "\u0309": 3, "\u0303": 4, "\u0323": 5}
-    text = unicodedata.normalize("NFD", str(text).casefold())
-    result, i = [], 0
+    """Đổi tên thành dãy số để so sánh: dấu cách/ký hiệu < chữ số < chữ cái.
+    Chữ cái theo thứ tự tiếng Việt (a < ă < â < b ...), cùng chữ thì so dấu thanh."""
+    key = []
+    for ch in unicodedata.normalize("NFC", str(text).casefold()):
+        parts = unicodedata.normalize("NFD", ch)          # "ế" -> "e" + "^" + dấu sắc
+        tone = next((TONES[m] for m in parts if m in TONES), 0)
+        letter = unicodedata.normalize("NFC", "".join(m for m in parts if m not in TONES))
+        if letter in ALPHABET:
+            key.append((2, ALPHABET.index(letter), tone))
+        elif ch.isdigit():
+            key.append((1, ord(ch)))
+        elif not ch.isalnum():
+            key.append((0, ord(ch)))                       # dấu cách, "-", "." ...
+        else:
+            key.append((3, ord(ch)))                       # chữ khác (vd chữ Hán)
+    return tuple(key)
 
-    while i < len(text):
-        char, i = text[i], i + 1
-        marks = []
-        while i < len(text) and unicodedata.combining(text[i]):
-            marks.append(text[i])
-            i += 1
-
-        base = next((a for a in alphabet if unicodedata.normalize("NFD", a)[0] == char and tuple(sorted(unicodedata.normalize("NFD", a)[1:])) == tuple(sorted(m for m in marks if m not in tones))), None)
-        result.append((alphabet.index(base), tones.get(next((m for m in marks if m in tones), ""), 0)) if base else (len(alphabet), ord(char), 0))
-
-    return tuple(result)
 
 router = APIRouter(prefix="/api", tags=["browse"])
 
@@ -135,7 +140,7 @@ def build_tree(folder: Path, depth: int) -> dict:
     try:
         subdirs = sorted(
             (p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".")),
-            key=lambda p: p.name.lower(),
+            key=lambda p: vietnamese_sort_key(p.name),
         )
     except PermissionError:
         return node
