@@ -140,6 +140,10 @@ def _copy_or_move(body: CopyMoveBody, user: dict, action: str):
                 if body.on_conflict == "ask":
                     conflicts.append(s.name)
                 elif body.on_conflict == "replace":
+                    # Không cho thay thế thư mục đang chứa chính mục nguồn (vd. đưa A/A ra ngoài),
+                    # nếu không sẽ xóa luôn mục nguồn -> mất dữ liệu
+                    if candidate in s.parents:
+                        raise HTTPException(400, f"Không thể thay thế '{s.name}' vì nó đang chứa mục cần di chuyển")
                     locks.check_free(to_rel(candidate), user["username"])
 
     if conflicts:

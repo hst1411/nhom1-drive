@@ -176,3 +176,10 @@ def test_khach_bi_chan_thao_tac_file(guest):
     assert guest.post("/api/copy", json={"paths": ["b.md"], "dest": "docs"}).status_code == 403
     assert guest.post("/api/move", json={"paths": ["b.md"], "dest": "docs"}).status_code == 403
     assert guest.post("/api/delete", json={"paths": ["b.md"]}).status_code == 403
+
+def test_khong_thay_the_thu_muc_dang_chua_muc_nguon(admin):
+    (root_dir() / "A" / "A").mkdir(parents=True)
+    (root_dir() / "A" / "A" / "quan-trong.txt").write_text("du lieu")
+    r = admin.post("/api/move", json={"paths": ["A/A"], "dest": "", "on_conflict": "replace"})
+    assert r.status_code == 400
+    assert (root_dir() / "A" / "A" / "quan-trong.txt").read_text() == "du lieu"
