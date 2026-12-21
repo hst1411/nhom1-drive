@@ -116,10 +116,9 @@ def test_trung_ten_replace_thu_muc_va_copy_tai_cho(admin):
 
 def test_replace_bi_chan_khi_file_dich_dang_khoa(admin):
     from fastapi.testclient import TestClient
-    from app.core.auth import USERS, hash_password
     from app.main import app
 
-    USERS["admin2"] = {"password_hash": hash_password("123"), "role": "admin"}
+    # admin2 đã có sẵn trong users.json (mật khẩu 123)
     other = TestClient(app)
     other.post("/api/login", json={"username": "admin2", "password": "123"})
 

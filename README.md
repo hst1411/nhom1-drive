@@ -11,10 +11,12 @@ Giao diện là HTML + CSS + JavaScript thuần, server phục vụ luôn, khôn
 
 ## Chạy thử
 
-Cần Linux, macOS hoặc WSL trên Windows (vì dùng `fcntl.flock`, chỉ có trên hệ Unix), Python 3.10 trở lên.
+Cần Linux, macOS hoặc WSL trên Windows (vì dùng `fcntl.flock`, chỉ có trên hệ Unix), Python 3.10 trở lên
+và chương trình `zip` (dùng cho chức năng tải thư mục .zip). Trên Ubuntu/WSL:
 
 ```bash
-./run.sh
+sudo apt install python3 python3-venv zip
+bash run.sh
 ```
 
 Lần đầu `run.sh` tự tạo môi trường ảo và cài thư viện. Mở <http://localhost:8000>:

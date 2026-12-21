@@ -18,7 +18,7 @@ Trong Ubuntu, cài các gói cần thiết và kiểm tra phiên bản Python.
 
 ```bash
 sudo apt update
-sudo apt install git gh python3 python3-venv
+sudo apt install git gh python3 python3-venv zip
 python3 --version
 ```
 
