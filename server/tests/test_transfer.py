@@ -14,7 +14,9 @@
 #     test_hai_luot_upload_cung_luc_khong_vuot_han_muc(), test_zip_many_toi_da_200_muc()
 #     test_upload_bo_qua_file_an_khong_hong_ca_luot(), test_file_tam_khi_upload_bi_an()
 #     test_raw_svg_html_khong_chay_duoc_script(), test_raw_anh_pdf_van_xem_truc_tiep()
-#     test_zip_khong_bo_nham_file_co_chu_trash()
+#     test_zip_khong_bo_nham_file_co_chu_trash(), test_sao_chep_khong_vuot_han_muc()
+#     test_khoi_phuc_tu_thung_rac_khong_vuot_han_muc()
+#     test_luu_file_khong_vuot_han_muc()
 # ========================================================================
 import io
 import zipfile
@@ -239,3 +241,37 @@ def test_zip_khong_bo_nham_file_co_chu_trash(admin):
     r = admin.get("/api/zip", params={"path": "docs"})
     names = zipfile.ZipFile(io.BytesIO(r.content)).namelist()
     assert "docs/ghi.trash.txt" in names
+
+
+# ---------- Hạn mức áp dụng cho mọi thao tác làm tăng dung lượng ----------
+# (fixture tạo sẵn docs/a.txt 5 byte + b.md 3 byte = 8 byte)
+
+def test_sao_chep_khong_vuot_han_muc(admin, monkeypatch):
+    monkeypatch.setattr(settings, "quota_mb", 10 / (1024 * 1024))   # hạn mức 10 byte
+    r = admin.post("/api/copy", json={"paths": ["docs"], "dest": "", "on_conflict": "keep"})
+    assert r.status_code == 413
+    assert not (root_dir() / "docs (1)").exists()
+    r = admin.post("/api/copy", json={"paths": ["b.md"], "dest": "docs"})  # 8 + 3 > 10
+    assert r.status_code == 413
+    monkeypatch.setattr(settings, "quota_mb", 11 / (1024 * 1024))   # vừa đủ 11 byte
+    assert admin.post("/api/copy", json={"paths": ["b.md"], "dest": "docs"}).status_code == 200
+
+
+def test_khoi_phuc_tu_thung_rac_khong_vuot_han_muc(admin, monkeypatch):
+    admin.post("/api/delete", json={"paths": ["docs"]})          # còn lại 3 byte
+    admin.post("/api/upload", data={"path": ""},
+               files=[("files", ("moi.txt", b"1234567", "text/plain"))])  # 3 + 7 = 10 byte
+    monkeypatch.setattr(settings, "quota_mb", 10 / (1024 * 1024))
+    item = admin.get("/api/trash").json()["data"][0]
+    r = admin.post("/api/trash/restore", json={"id": item["id"]})  # docs 5 byte -> 15 > 10
+    assert r.status_code == 413
+    assert len(admin.get("/api/trash").json()["data"]) == 1        # vẫn còn trong thùng rác
+
+
+def test_luu_file_khong_vuot_han_muc(admin, monkeypatch):
+    monkeypatch.setattr(settings, "quota_mb", 10 / (1024 * 1024))
+    admin.post("/api/lock", json={"path": "b.md"})
+    r = admin.post("/api/save", json={"path": "b.md", "content": "x" * 20})
+    assert r.status_code == 413
+    assert (root_dir() / "b.md").read_text() == "# B"             # file không bị đổi
+    assert admin.post("/api/save", json={"path": "b.md", "content": "12345"}).status_code == 200

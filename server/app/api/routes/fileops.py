@@ -6,8 +6,9 @@
 #     delete()  [POST /api/delete], trash_list()  [GET /api/trash]
 #     trash_restore()  [POST /api/trash/restore]
 #     trash_delete()  [POST /api/trash/delete], _check_dest(), _copy_or_move()
-#     copy()  [POST /api/copy], move()  [POST /api/move], _text_file()
-#     lock()  [POST /api/lock], unlock()  [POST /api/unlock], save()  [POST /api/save]
+#     _do_copy_or_move(), copy()  [POST /api/copy], move()  [POST /api/move]
+#     _text_file(), lock()  [POST /api/lock], unlock()  [POST /api/unlock]
+#     save()  [POST /api/save]
 # ========================================================================
 # Tạo thư mục, đổi tên, xóa vào thùng rác, khôi phục, sao chép, di chuyển,
 # và sửa file text có khóa (2 người không sửa cùng lúc được).
@@ -26,7 +27,7 @@ from app.core.logger import log_action
 from app.core.responses import ok
 from app.core.security import (check_name, must_exist, not_root, safe_path,
                                to_rel, unique_name)
-from app.services import locks, trash
+from app.services import locks, quota, trash
 
 router = APIRouter(prefix="/api", tags=["fileops"])
 
@@ -116,7 +117,10 @@ def trash_list(user: dict = Depends(current_user)):
 def trash_restore(body: TrashIdBody, user: dict = Depends(require_admin)):
     if not body.id:
         raise HTTPException(400, "Thiếu id")
-    path = trash.restore(body.id)
+    with quota.quota_lock:  # khôi phục làm tăng dung lượng Drive -> kiểm tra hạn mức
+        entry = trash.get_entry(body.id)
+        quota.check(entry["size"] if entry else 0, "khôi phục")
+        path = trash.restore(body.id)
     log_action(user["username"], "restore", path)
     return ok({"path": path})
 
@@ -159,6 +163,13 @@ def _copy_or_move(body: CopyMoveBody, user: dict, action: str):
     if conflicts:
         raise HTTPException(409, f"Đã tồn tại ở đích: {', '.join(conflicts)}")
 
+    with quota.quota_lock:  # sao chép làm tăng dung lượng -> kiểm tra hạn mức trong đoạn găng
+        if action == "copy":
+            quota.check(sum(quota.size_of(s) for s in sources), "sao chép")
+        return _do_copy_or_move(sources, dest, body, user, action)
+
+
+def _do_copy_or_move(sources: list[Path], dest: Path, body: CopyMoveBody, user: dict, action: str):
     results = []
     for s in sources:
         if action == "move" and s.parent == dest:
@@ -231,12 +242,17 @@ def save(body: SaveTextBody, user: dict = Depends(require_admin)):
     rel = to_rel(target)
     if locks.holder(rel) != user["username"]:
         raise HTTPException(423, "Bạn chưa mở khóa file này hoặc khóa đã hết hạn")
-    with open(target, "r+", encoding="utf-8") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)   # khóa ghi: không ai đọc/ghi chen vào
-        f.seek(0)
-        f.write(body.content)
-        f.truncate()
-        fcntl.flock(f, fcntl.LOCK_UN)
+    new_size = len(body.content.encode("utf-8"))
+    if new_size > MAX_TEXT:
+        raise HTTPException(400, "Nội dung quá lớn để lưu (tối đa 1MB)")
+    with quota.quota_lock:  # file to ra thì cũng tính vào hạn mức
+        quota.check(new_size - target.stat().st_size, "lưu file")
+        with open(target, "r+", encoding="utf-8") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)   # khóa ghi: không ai đọc/ghi chen vào
+            f.seek(0)
+            f.write(body.content)
+            f.truncate()
+            fcntl.flock(f, fcntl.LOCK_UN)
     locks.acquire(rel, user["username"])  # lưu xong thì gia hạn khóa
     log_action(user["username"], "edit", rel)
     return ok({"path": rel, "size": target.stat().st_size})

@@ -2,7 +2,7 @@
 # Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
 # File      : server/app/api/routes/transfer.py
 # Các phần  :
-#     used_bytes(), upload()  [POST /api/upload], download()  [GET /api/download]
+#     upload()  [POST /api/upload], download()  [GET /api/download]
 #     raw()  [GET /api/raw], preview()  [GET /api/preview], make_zip()
 #     zip_folder()  [GET /api/zip], zip_many()  [GET /api/zip-many]
 #     usage()  [GET /api/usage]
@@ -15,7 +15,6 @@ import os
 import shutil
 import subprocess
 import tempfile
-import threading
 from urllib.parse import quote
 from pathlib import Path
 
@@ -30,6 +29,7 @@ from app.core.responses import ok
 from app.core.security import (check_name, must_exist, not_root, root_dir,
                                safe_path, to_rel, unique_name)
 from app.api.routes.fileops import TEXT_EXT
+from app.services.quota import quota_lock, used_bytes
 
 router = APIRouter(prefix="/api", tags=["transfer"])
 
@@ -38,23 +38,8 @@ PREVIEW_TEXT_LIMIT = 200 * 1024
 INLINE_TYPES = ("image/", "video/", "audio/", "application/pdf")
 MAX_ZIP_ITEMS = 200  # /api/zip-many: tối đa 200 mục một lần
 
-# Mutex cho upload: kiểm tra hạn mức rồi ghi file là một ĐOẠN GĂNG (critical section).
-# Không khóa thì 2 lượt upload cùng lúc đều thấy "còn chỗ" rồi cùng ghi -> vượt hạn mức.
-upload_lock = threading.Lock()
-
-
-def used_bytes() -> int:
-    """Tổng dung lượng file trong Drive, không tính thùng rác.
-    Dùng chung cho kiểm tra hạn mức khi upload và cho /api/usage."""
-    total = 0
-    for folder, dirs, names in os.walk(root_dir()):
-        dirs[:] = [d for d in dirs if d != TRASH_DIR]
-        for n in names:
-            try:
-                total += os.stat(os.path.join(folder, n)).st_size
-            except FileNotFoundError:  # file vừa bị người khác xóa
-                continue
-    return total
+# Hạn mức dùng chung với sao chép/khôi phục/lưu file (xem app/services/quota.py)
+upload_lock = quota_lock
 
 
 @router.post("/upload")

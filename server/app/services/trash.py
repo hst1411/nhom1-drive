@@ -3,7 +3,7 @@
 # File      : server/app/services/trash.py
 # Các phần  :
 #     _trash_dir(), _index_file(), _load(), _save(), _size_of(), move_to_trash()
-#     _purge_expired_locked(), purge_expired(), list_trash(), restore()
+#     _purge_expired_locked(), purge_expired(), list_trash(), get_entry(), restore()
 #     delete_forever()
 # ========================================================================
 # Thùng rác: "xóa" thực chất là os.rename() file vào thư mục .trash/<id>
@@ -107,6 +107,11 @@ def list_trash() -> list[dict]:
     with _index_lock:
         items, _ = _purge_expired_locked(_load())
         return sorted(items, key=lambda e: e["deleted_at"], reverse=True)
+
+
+def get_entry(item_id: str) -> dict | None:
+    with _index_lock:
+        return next((e for e in _load() if e["id"] == item_id), None)
 
 
 def restore(item_id: str) -> str:
