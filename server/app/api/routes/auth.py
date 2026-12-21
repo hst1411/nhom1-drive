@@ -1,4 +1,10 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/api/routes/auth.py
+# Các phần  :
+#     login()  [POST /api/login], logout()  [POST /api/logout], me()  [GET /api/me]
+#     logs()  [GET /api/logs]
+# ========================================================================
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 

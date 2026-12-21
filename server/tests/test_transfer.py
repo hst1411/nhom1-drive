@@ -1,4 +1,18 @@
-# TV4: tải lên, tải xuống
+# ========================================================================
+# Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
+# File      : server/tests/test_transfer.py
+# Các phần  :
+#     test_upload_nhieu_file_va_trung_ten(), test_upload_qua_dung_luong()
+#     test_upload_khach_bi_chan(), test_download(), test_preview_text(), test_zip()
+#     test_zip_ca_drive_bo_qua_thung_rac(), test_usage(), test_upload_vuot_han_muc()
+#     test_upload_nhieu_file_cong_don_han_muc()
+#     test_usage_dung_cung_cach_tinh_voi_han_muc(), test_zip_many_cung_thu_muc()
+#     test_zip_many_khac_thu_muc()
+#     test_zip_many_bo_muc_trung_va_ten_bat_dau_bang_gach()
+#     test_zip_many_chan_duong_dan_ngoai_va_thung_rac()
+#     test_zip_many_khach_duoc_tai_va_thieu_tham_so()
+#     test_hai_luot_upload_cung_luc_khong_vuot_han_muc(), test_zip_many_toi_da_200_muc()
+# ========================================================================
 import io
 import zipfile
 

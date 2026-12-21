@@ -1,4 +1,16 @@
-# TV3: thao tác file
+# ========================================================================
+# Phụ trách : TV3 – Anh Thư (Thao tác file)
+# File      : server/tests/test_fileops.py
+# Các phần  :
+#     test_mkdir_va_trung_ten(), test_rename(), test_xoa_va_khoi_phuc()
+#     test_khoi_phuc_khi_trung_ten(), test_xoa_vinh_vien(), test_copy_va_move()
+#     test_khong_dua_thu_muc_vao_chinh_no(), test_khoa_file_khi_2_nguoi_cung_sua()
+#     test_trung_ten_ask_keep_replace_file()
+#     test_trung_ten_replace_thu_muc_va_copy_tai_cho()
+#     test_replace_bi_chan_khi_file_dich_dang_khoa()
+#     test_tu_dong_xoa_thung_rac_qua_30_ngay(), test_khach_bi_chan_thao_tac_file()
+#     test_khong_thay_the_thu_muc_dang_chua_muc_nguon()
+# ========================================================================
 from app.core.security import root_dir
 
 

@@ -1,3 +1,9 @@
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/core/config.py
+# Các phần  :
+#     get_settings()
+# ========================================================================
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal

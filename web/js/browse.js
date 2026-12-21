@@ -1,4 +1,12 @@
-// Phụ trách: TV2 (duyệt thư mục + khung giao diện chung)
+// ========================================================================
+// Phụ trách : TV2 – Hạnh (Duyệt thư mục và giao diện chung)
+// File      : web/js/browse.js
+// Các phần  :
+//     App: registerAction, start, bind, setNav, switchView, go, search, refresh, open
+//          icon, header, setLayout, renderList, itemOf, selectedItems, onClick
+//          paintSelection, availableActions, renderToolbar, run, onContext, onKey
+//          renderBreadcrumb, loadTree, renderTreeActive, toggleDetail, renderDetail
+// ========================================================================
 // App là "bộ khung" của giao diện: giữ trạng thái (đang ở thư mục nào, chọn
 // file nào, sắp xếp ra sao), vẽ bảng file, breadcrumb, cây thư mục, tìm kiếm.
 // Các thành viên khác KHÔNG sửa bảng trực tiếp mà đăng ký nút bấm qua

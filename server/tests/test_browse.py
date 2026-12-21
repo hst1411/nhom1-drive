@@ -1,4 +1,10 @@
-# TV2: duyệt thư mục
+# ========================================================================
+# Phụ trách : TV2 – Hạnh (Duyệt thư mục và giao diện chung)
+# File      : server/tests/test_browse.py
+# Các phần  :
+#     test_list_thu_muc_len_dau(), test_an_thung_rac(), test_sap_xep_theo_kich_thuoc()
+#     test_list_khong_ton_tai(), test_info(), test_search(), test_tree()
+# ========================================================================
 def test_list_thu_muc_len_dau(admin):
     items = admin.get("/api/list").json()["data"]["items"]
     assert [i["name"] for i in items] == ["docs", "b.md"]

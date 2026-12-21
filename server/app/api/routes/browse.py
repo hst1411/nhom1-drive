@@ -1,4 +1,11 @@
-# Phụ trách: TV2 (duyệt thư mục)
+# ========================================================================
+# Phụ trách : TV2 – Hạnh (Duyệt thư mục và giao diện chung)
+# File      : server/app/api/routes/browse.py
+# Các phần  :
+#     vietnamese_sort_key(), entry_info(), list_dir()  [GET /api/list]
+#     info()  [GET /api/info], search()  [GET /api/search], build_tree()
+#     tree()  [GET /api/tree]
+# ========================================================================
 # Toàn bộ là API CHỈ ĐỌC: liệt kê, xem thông tin, tìm kiếm, cây thư mục.
 # Dùng os.scandir() + stat() (system call stat trên Linux).
 import os

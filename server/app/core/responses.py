@@ -1,4 +1,9 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/core/responses.py
+# Các phần  :
+#     ok(), http_error_handler()
+# ========================================================================
 # Quy ước chung cho cả nhóm: mọi API trả về JSON dạng
 #   thành công: {"ok": true,  "data": ...}
 #   thất bại:   {"ok": false, "error": "thông báo lỗi"}

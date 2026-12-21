@@ -1,4 +1,9 @@
-# Phụ trách: TV3 (thao tác file)
+# ========================================================================
+# Phụ trách : TV3 – Anh Thư (Thao tác file)
+# File      : server/app/services/locks.py
+# Các phần  :
+#     _clean_expired(), acquire(), release(), holder(), check_free()
+# ========================================================================
 # Khóa file khi có người đang sửa (giống Google Docs báo "X đang chỉnh sửa").
 # Bảng _locks lưu: đường dẫn -> ai đang giữ khóa, hết hạn lúc nào.
 # Bảng này dùng chung giữa nhiều luồng -> bảo vệ bằng threading.Lock.

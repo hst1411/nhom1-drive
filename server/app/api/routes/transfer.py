@@ -1,4 +1,12 @@
-# Phụ trách: TV4 (tải lên, tải xuống, kiểm thử)
+# ========================================================================
+# Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
+# File      : server/app/api/routes/transfer.py
+# Các phần  :
+#     used_bytes(), upload()  [POST /api/upload], download()  [GET /api/download]
+#     raw()  [GET /api/raw], preview()  [GET /api/preview], make_zip()
+#     zip_folder()  [GET /api/zip], zip_many()  [GET /api/zip-many]
+#     usage()  [GET /api/usage]
+# ========================================================================
 # Upload (nhiều file, đọc theo từng khúc để không ngốn RAM), download,
 # xem trước, nén thư mục thành .zip bằng tiến trình con, xem dung lượng.
 # Nâng cấp tháng 12: chặn upload khi vượt hạn mức, tải nhiều mục thành 1 file .zip.

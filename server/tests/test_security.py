@@ -1,3 +1,14 @@
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/tests/test_security.py
+# Các phần  :
+#     reset_login_state(), _login(), _fail_four_times()
+#     test_dang_nhap_dung_sau_4_lan_sai(), test_khoa_tai_khoan_sau_5_lan_sai()
+#     test_mo_khoa_sau_60_giay(), test_login_sai_mat_khau()
+#     test_chua_dang_nhap_bi_chan(), test_chan_duong_dan_ra_ngoai()
+#     test_chan_symlink_tro_ra_ngoai(), test_chan_vao_thung_rac_truc_tiep()
+#     test_khach_khong_duoc_sua(), test_nhat_ky(), test_dang_xuat()
+# ========================================================================
 import time
 from unittest.mock import patch
 

@@ -1,4 +1,11 @@
-# Phụ trách: TV3 (thao tác file)
+# ========================================================================
+# Phụ trách : TV3 – Anh Thư (Thao tác file)
+# File      : server/app/services/trash.py
+# Các phần  :
+#     _trash_dir(), _index_file(), _load(), _save(), _size_of(), move_to_trash()
+#     _purge_expired_locked(), purge_expired(), list_trash(), restore()
+#     delete_forever()
+# ========================================================================
 # Thùng rác: "xóa" thực chất là os.rename() file vào thư mục .trash/<id>
 # và ghi lại đường dẫn cũ vào .trash/index.json để còn khôi phục.
 # rename() trong cùng 1 ổ đĩa chỉ đổi mục trong thư mục nên rất nhanh,

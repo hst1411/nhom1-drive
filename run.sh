@@ -1,4 +1,8 @@
 #!/bin/bash
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : run.sh
+# ========================================================================
 # Chạy server: ./run.sh   rồi mở http://localhost:8000
 cd "$(dirname "$0")/server" || exit 1
 if [ ! -d .venv ]; then

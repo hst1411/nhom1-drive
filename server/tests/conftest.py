@@ -1,4 +1,10 @@
-# Phụ trách: TV4 (kiểm thử). Mỗi lần chạy pytest dùng 1 thư mục tạm riêng,
+# ========================================================================
+# Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
+# File      : server/tests/conftest.py
+# Các phần  :
+#     clean_storage(), _client(), admin(), guest()
+# ========================================================================
+# Mỗi lần chạy pytest dùng 1 thư mục tạm riêng,
 # không đụng vào dữ liệu thật trong data/storage.
 import os
 import shutil

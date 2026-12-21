@@ -1,4 +1,12 @@
-// Phụ trách: TV1 (nền tảng và bảo mật)
+// ========================================================================
+// Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+// File      : web/js/api.js
+// Các phần  :
+//     API: request, get, post, link
+//     UI: toast, error, esc, size, time, fullTime, _open, ask, confirm
+//     Auth: init, submit, enter, showLogin, logout, isAdmin
+//     Logs: render
+// ========================================================================
 // - API: hàm gọi server dùng chung cho cả nhóm (tự xử lý {ok, data, error})
 // - UI: hộp thoại, thông báo nhỏ (toast), định dạng kích thước/thời gian
 // - Auth: đăng nhập, đăng xuất, kiểm tra phiên khi mở trang

@@ -1,4 +1,10 @@
-// Phụ trách: TV4 (tải lên, tải xuống, xem trước, dung lượng)
+// ========================================================================
+// Phụ trách : TV4 – Hải Anh (Tải lên, tải xuống và kiểm thử)
+// File      : web/js/transfer.js
+// Các phần  :
+//     Transfer: uploadTo, upload, uploadFolder, progressRow, download, downloadMany, preview
+//               closePreview, loadUsage
+// ========================================================================
 
 const Transfer = {
   // Tải lên bằng XMLHttpRequest vì fetch() chưa báo được tiến độ (%) upload

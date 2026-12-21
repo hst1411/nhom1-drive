@@ -1,4 +1,9 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/services/seed.py
+# Các phần  :
+#     seed_if_empty()
+# ========================================================================
 # Tạo dữ liệu mẫu khi thư mục gốc còn trống, để mở web lên là có cái xem ngay.
 from app.core.security import root_dir
 

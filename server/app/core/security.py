@@ -1,4 +1,10 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/core/security.py
+# Các phần  :
+#     root_dir(), safe_path(), to_rel(), check_name(), must_exist(), not_root()
+#     unique_name()
+# ========================================================================
 # Hàm quan trọng nhất của project: safe_path().
 # Người dùng gửi lên đường dẫn tương đối (vd "Anh/meo.png").
 # Ta ghép vào thư mục gốc rồi resolve() (giải hết "..", symlink).

@@ -1,3 +1,9 @@
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/core/auth.py
+# Các phần  :
+#     login(), logout(), current_user(), require_admin()
+# ========================================================================
 import hashlib
 import math
 import secrets

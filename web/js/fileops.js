@@ -1,4 +1,10 @@
-// Phụ trách: TV3 (thao tác file)
+// ========================================================================
+// Phụ trách : TV3 – Anh Thư (Thao tác file)
+// File      : web/js/fileops.js
+// Các phần  :
+//     Fileops: newFolder, rename, remove, pickFolder, askConflict, runCopyOrMove, copyOrMove
+//              renderTrash, edit, syncDraggable
+// ========================================================================
 // Tạo thư mục, đổi tên, sao chép, di chuyển, xóa vào thùng rác, khôi phục,
 // và sửa file văn bản có khóa (người khác đang sửa thì không mở được).
 

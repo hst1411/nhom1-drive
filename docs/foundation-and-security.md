@@ -31,8 +31,8 @@ Chấp nhận lời mời vào kho mã nguồn. Đăng nhập bằng tài khoả
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git --hostname github.com
-git clone -b develop https://github.com/MoonHsaltg/Google-drive-mini.git
-cd Google-drive-mini
+git clone https://github.com/hst1411/nhom1-drive.git
+cd nhom1-drive
 ```
 
 ### 3. Tạo môi trường ảo và cài thư viện

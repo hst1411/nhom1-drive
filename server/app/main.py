@@ -1,4 +1,9 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/main.py
+# Các phần  :
+#     lifespan()
+# ========================================================================
 # Điểm khởi động server. Khung lấy từ ai-service của repo PiCan
 # (FastAPI + routes/ + core/ + tests/), thay phần AI bằng các API quản lý file.
 from contextlib import asynccontextmanager

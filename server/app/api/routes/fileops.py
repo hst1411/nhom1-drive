@@ -1,4 +1,14 @@
-# Phụ trách: TV3 (thao tác file)
+# ========================================================================
+# Phụ trách : TV3 – Anh Thư (Thao tác file)
+# File      : server/app/api/routes/fileops.py
+# Các phần  :
+#     mkdir()  [POST /api/mkdir], rename()  [POST /api/rename]
+#     delete()  [POST /api/delete], trash_list()  [GET /api/trash]
+#     trash_restore()  [POST /api/trash/restore]
+#     trash_delete()  [POST /api/trash/delete], _check_dest(), _copy_or_move()
+#     copy()  [POST /api/copy], move()  [POST /api/move], _text_file()
+#     lock()  [POST /api/lock], unlock()  [POST /api/unlock], save()  [POST /api/save]
+# ========================================================================
 # Tạo thư mục, đổi tên, xóa vào thùng rác, khôi phục, sao chép, di chuyển,
 # và sửa file text có khóa (2 người không sửa cùng lúc được).
 # System call chính: mkdir, rename, (copy = open/read/write), flock.

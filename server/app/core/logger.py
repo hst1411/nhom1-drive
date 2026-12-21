@@ -1,4 +1,9 @@
-# Phụ trách: TV1 (nền tảng và bảo mật)
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/core/logger.py
+# Các phần  :
+#     _log_path(), log_action(), read_logs()
+# ========================================================================
 # Ghi nhật ký mọi thao tác sửa đổi vào 1 file text.
 # Nhiều request có thể ghi cùng lúc -> khóa file bằng fcntl.flock (Linux)
 # để các dòng không bị chèn lẫn vào nhau.

@@ -1,4 +1,9 @@
-/* Phụ trách: TV2 (giao diện chung) */
+/*
+ * ========================================================================
+ * Phụ trách : TV2 – Hạnh (Duyệt thư mục và giao diện chung)
+ * File      : web/css/style.css
+ * ========================================================================
+ */
 :root {
   /* Màu sắc */
 --bg: #f1f5fb; --panel: #fff; --sidebar-bg: #eaf0fa;

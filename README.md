@@ -15,7 +15,9 @@ Cần Linux, macOS hoặc WSL trên Windows (vì dùng `fcntl.flock`, chỉ có 
 và chương trình `zip` (dùng cho chức năng tải thư mục .zip). Trên Ubuntu/WSL:
 
 ```bash
-sudo apt install python3 python3-venv zip
+sudo apt install git python3 python3-venv zip
+git clone https://github.com/hst1411/nhom1-drive.git
+cd nhom1-drive
 bash run.sh
 ```
 
@@ -55,14 +57,22 @@ Tài liệu API tự sinh: <http://localhost:8000/docs>
 - Thanh dung lượng theo loại file, nhật ký hoạt động (chỉ admin)
 - Chặn truy cập ra ngoài thư mục gốc (`../../etc/passwd` bị chặn 403)
 
-## Ai làm file nào
+## Phân công
 
-| Thành viên | Server (`server/app/`) | Giao diện (`web/`) | Test |
-|---|---|---|---|
-| TV1 - Nền tảng và bảo mật | `main.py`, `core/*` (config, security, auth, logger, responses), `services/seed.py`, `api/routes/auth.py` | `js/api.js` | `tests/test_security.py` |
-| TV2 - Thư mục và giao diện chung | `api/routes/browse.py` | `index.html`, `css/style.css`, `js/browse.js` | `tests/test_browse.py` |
-| TV3 - Thao tác file | `api/routes/fileops.py`, `services/locks.py`, `services/trash.py` | `js/fileops.js` | `tests/test_fileops.py` |
-| TV4 - Tải lên, tải xuống, kiểm thử | `api/routes/transfer.py` | `js/transfer.js` | `tests/test_transfer.py`, `tests/conftest.py` |
+| Thành viên | Vai trò | Server (`server/app/`) | Giao diện (`web/`) | Test (`server/tests/`) |
+|---|---|---|---|---|
+| **TV1 – Phạm Hằng** | Nền tảng và bảo mật | `main.py`, `core/*`, `services/seed.py`, `api/routes/auth.py`, `api/routes/health.py`, `users.json` | `js/api.js` | `test_security.py`, `test_health.py` |
+| **TV2 – Hạnh** | Duyệt thư mục và giao diện chung | `api/routes/browse.py` | `index.html`, `css/style.css`, `js/browse.js` | `test_browse.py` |
+| **TV3 – Anh Thư** | Thao tác file | `api/routes/fileops.py`, `services/locks.py`, `services/trash.py` | `js/fileops.js` | `test_fileops.py` |
+| **TV4 – Hải Anh** | Tải lên, tải xuống và kiểm thử | `api/routes/transfer.py` | `js/transfer.js` | `test_transfer.py`, `conftest.py` |
+
+Chi tiết chức năng, nâng cấp, API và kiến thức Hệ điều hành của từng người: [docs/PHAN_CONG.md](docs/PHAN_CONG.md).
+Đầu mỗi file code đều ghi người phụ trách và các phần trong file.
+Lịch sử commit chia theo thành viên, mỗi commit bắt đầu bằng `TVx (Tên) –`:
+
+```bash
+git log --oneline --reverse
+```
 
 ## Kiến thức Hệ điều hành dùng trong project
 
@@ -73,6 +83,7 @@ Tài liệu API tự sinh: <http://localhost:8000/docs>
 | Tạo thư mục | `Path.mkdir` | `mkdir` | Hệ thống file |
 | Khóa file khi ghi nhật ký / lưu file | `fcntl.flock` | `flock` (khóa đọc chung, khóa ghi riêng) | Đồng bộ |
 | Bảng phiên đăng nhập, bảng khóa, thùng rác | `threading.Lock` | Mutex, critical section | Đồng bộ |
+| Hai người tải lên cùng lúc không vượt hạn mức | `threading.Lock` quanh đoạn tính dung lượng + ghi file | Mutex, race condition | Đồng bộ |
 | Nén .zip | `subprocess.run(["zip", ...])` | `fork` + `exec` + `waitpid` | Tiến trình |
 | Dung lượng ổ đĩa | `shutil.disk_usage` | `statvfs` | Hệ thống file |
 | Server xử lý nhiều người cùng lúc | uvicorn + thread pool | Đa luồng | Luồng |
@@ -81,7 +92,6 @@ Tài liệu API tự sinh: <http://localhost:8000/docs>
 ## Quy ước làm việc
 
 - API trả JSON `{"ok": true, "data": ...}` hoặc `{"ok": false, "error": "..."}`. Danh sách API: [docs/API.md](docs/API.md)
-- Nhánh: `main` (bản ổn định), `develop` (gộp code), `feature/<ten>` (mỗi người làm)
 - Muốn thêm nút trên giao diện: gọi `App.registerAction({...})` trong file JS của mình, không sửa file người khác
-- Mở pull request vào `develop`, người kế tiếp review: TV1 → TV2 → TV3 → TV4 → TV1
-- Phân công và deadline: [docs/PHAN_CONG.md](docs/PHAN_CONG.md)
+- Mỗi thành viên gắn API của mình vào `server/app/main.py` bằng một dòng `app.include_router(...)`
+- Hướng dẫn cài đặt chi tiết (WSL, GitHub): [docs/foundation-and-security.md](docs/foundation-and-security.md)

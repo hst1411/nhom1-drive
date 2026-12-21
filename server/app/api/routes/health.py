@@ -1,4 +1,9 @@
-# Giữ nguyên từ khung PiCan: kiểm tra server còn sống.
+# ========================================================================
+# Phụ trách : TV1 – Phạm Hằng (Nền tảng và bảo mật)
+# File      : server/app/api/routes/health.py
+# Các phần  :
+#     health_check()  [GET /health]
+# ========================================================================
 from fastapi import APIRouter
 
 router = APIRouter(tags=["health"])
