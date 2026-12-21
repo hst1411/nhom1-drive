@@ -148,7 +148,8 @@ def make_zip(items: list[str], name: str, user: dict):
     args = ["./" + item for item in items]
     result = subprocess.run(
         # -x: bỏ thư mục thùng rác (chỉ đúng thư mục .trash ở gốc, không bỏ nhầm file khác)
-        ["zip", "-r", "-q", str(zip_path), *args, "-x", f"{TRASH_DIR}/*", f"./{TRASH_DIR}/*"],
+        # -y: symlink lưu nguyên là link, KHÔNG đi theo link ra ngoài thư mục gốc
+        ["zip", "-r", "-q", "-y", str(zip_path), *args, "-x", f"{TRASH_DIR}/*", f"./{TRASH_DIR}/*"],
         cwd=root_dir(), capture_output=True, timeout=120,
     )
     if result.returncode != 0:

@@ -16,7 +16,7 @@
 #     test_raw_svg_html_khong_chay_duoc_script(), test_raw_anh_pdf_van_xem_truc_tiep()
 #     test_zip_khong_bo_nham_file_co_chu_trash(), test_sao_chep_khong_vuot_han_muc()
 #     test_khoi_phuc_tu_thung_rac_khong_vuot_han_muc()
-#     test_luu_file_khong_vuot_han_muc()
+#     test_luu_file_khong_vuot_han_muc(), test_zip_khong_di_theo_symlink_ra_ngoai()
 # ========================================================================
 import io
 import zipfile
@@ -275,3 +275,12 @@ def test_luu_file_khong_vuot_han_muc(admin, monkeypatch):
     assert r.status_code == 413
     assert (root_dir() / "b.md").read_text() == "# B"             # file không bị đổi
     assert admin.post("/api/save", json={"path": "b.md", "content": "12345"}).status_code == 200
+
+
+def test_zip_khong_di_theo_symlink_ra_ngoai(admin, tmp_path):
+    bi_mat = tmp_path / "bi_mat.txt"
+    bi_mat.write_text("KHONG DUOC LO")
+    (root_dir() / "docs" / "link").symlink_to(bi_mat)   # link trỏ ra ngoài thư mục gốc
+    r = admin.get("/api/zip", params={"path": "docs"})
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    assert all(b"KHONG DUOC LO" not in z.read(n) for n in z.namelist() if not n.endswith("/"))
