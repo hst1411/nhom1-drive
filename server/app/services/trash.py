@@ -123,7 +123,10 @@ def restore(item_id: str) -> str:
 
         original = safe_path(entry["original"])
         folder = original.parent
-        folder.mkdir(parents=True, exist_ok=True)  # thư mục cha bị xóa thì tạo lại
+        try:
+            folder.mkdir(parents=True, exist_ok=True)  # thư mục cha bị xóa thì tạo lại
+        except (FileExistsError, NotADirectoryError):
+            folder = root_dir()  # chỗ cũ giờ là một file trùng tên -> khôi phục ra thư mục gốc
         target = unique_name(folder, original.name, entry["is_dir"])
         os.rename(_trash_dir() / item_id, target)
 

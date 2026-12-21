@@ -10,6 +10,9 @@
 #     test_replace_bi_chan_khi_file_dich_dang_khoa()
 #     test_tu_dong_xoa_thung_rac_qua_30_ngay(), test_khach_bi_chan_thao_tac_file()
 #     test_khong_thay_the_thu_muc_dang_chua_muc_nguon()
+#     test_xoa_ca_thu_muc_lan_muc_con_ben_trong()
+#     test_di_chuyen_ca_thu_muc_lan_muc_con(), test_khoi_phuc_khi_cho_cu_da_thanh_file()
+#     test_doi_ten_giu_nguyen_ten_khong_bao_loi()
 # ========================================================================
 from app.core.security import root_dir
 
@@ -194,3 +197,38 @@ def test_khong_thay_the_thu_muc_dang_chua_muc_nguon(admin):
     r = admin.post("/api/move", json={"paths": ["A/A"], "dest": "", "on_conflict": "replace"})
     assert r.status_code == 400
     assert (root_dir() / "A" / "A" / "quan-trong.txt").read_text() == "du lieu"
+
+
+# ---------- Rà soát sau khi gộp (21/12) ----------
+
+def test_xoa_ca_thu_muc_lan_muc_con_ben_trong(admin):
+    # Từ kết quả tìm kiếm có thể chọn cả "docs" và "docs/a.txt": trước đây lỗi 500 giữa chừng
+    r = admin.post("/api/delete", json={"paths": ["docs", "docs/a.txt", "docs"]})
+    assert r.status_code == 200
+    assert len(r.json()["data"]["deleted"]) == 1
+    item = admin.get("/api/trash").json()["data"][0]
+    admin.post("/api/trash/restore", json={"id": item["id"]})
+    assert (root_dir() / "docs" / "a.txt").read_text() == "hello"   # khôi phục đủ
+
+
+def test_di_chuyen_ca_thu_muc_lan_muc_con(admin):
+    admin.post("/api/mkdir", json={"path": "", "name": "dich"})
+    r = admin.post("/api/move", json={"paths": ["docs", "docs/a.txt"], "dest": "dich"})
+    assert r.status_code == 200
+    assert (root_dir() / "dich" / "docs" / "a.txt").exists()
+
+
+def test_khoi_phuc_khi_cho_cu_da_thanh_file(admin):
+    admin.post("/api/delete", json={"paths": ["docs/a.txt"]})
+    admin.post("/api/delete", json={"paths": ["docs"]})
+    (root_dir() / "docs").write_text("bay gio la file")          # trùng tên thư mục cũ
+    item = [i for i in admin.get("/api/trash").json()["data"] if i["name"] == "a.txt"][0]
+    r = admin.post("/api/trash/restore", json={"id": item["id"]})
+    assert r.status_code == 200
+    assert r.json()["data"]["path"] == "a.txt"                    # về thư mục gốc
+
+
+def test_doi_ten_giu_nguyen_ten_khong_bao_loi(admin):
+    r = admin.post("/api/rename", json={"path": "b.md", "new_name": "b.md"})
+    assert r.status_code == 200
+    assert (root_dir() / "b.md").exists()

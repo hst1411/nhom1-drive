@@ -2,7 +2,7 @@
 # Phụ trách : TV3 – Anh Thư (Thao tác file)
 # File      : server/app/api/routes/fileops.py
 # Các phần  :
-#     mkdir()  [POST /api/mkdir], rename()  [POST /api/rename]
+#     _selected(), mkdir()  [POST /api/mkdir], rename()  [POST /api/rename]
 #     delete()  [POST /api/delete], trash_list()  [GET /api/trash]
 #     trash_restore()  [POST /api/trash/restore]
 #     trash_delete()  [POST /api/trash/delete], _check_dest(), _copy_or_move()
@@ -69,6 +69,18 @@ class SaveTextBody(BaseModel):
     content: str
 
 
+def _selected(paths: list[str]) -> list[Path]:
+    """Kiểm tra từng đường dẫn được chọn, bỏ mục trùng, và bỏ mục con nếu đã chọn
+    cả thư mục cha của nó (vd chọn "A" và "A/b.txt" từ kết quả tìm kiếm):
+    xử lý "A" là đủ, nếu không thì "A/b.txt" sẽ không còn khi tới lượt -> lỗi giữa chừng."""
+    items: list[Path] = []
+    for p in paths:
+        t = not_root(must_exist(safe_path(p)))
+        if t not in items:
+            items.append(t)
+    return [t for t in items if not any(o in t.parents for o in items)]
+
+
 @router.post("/mkdir")
 def mkdir(body: MkdirBody, user: dict = Depends(require_admin)):
     parent = must_exist(safe_path(body.path))
@@ -87,7 +99,8 @@ def rename(body: RenameBody, user: dict = Depends(require_admin)):
     src = not_root(must_exist(safe_path(body.path)))
     locks.check_free(to_rel(src), user["username"])
     dst = src.parent / check_name(body.new_name)
-    if dst.exists():
+    # samefile: trên macOS (không phân biệt hoa/thường) "a.txt" -> "A.txt" vẫn là chính file đó
+    if dst.exists() and not dst.samefile(src):
         raise HTTPException(409, "Đã có file hoặc thư mục trùng tên")
     old = to_rel(src)
     os.rename(src, dst)
@@ -97,7 +110,7 @@ def rename(body: RenameBody, user: dict = Depends(require_admin)):
 
 @router.post("/delete")
 def delete(body: PathsBody, user: dict = Depends(require_admin)):
-    targets = [not_root(must_exist(safe_path(p))) for p in body.paths]
+    targets = _selected(body.paths)
     for t in targets:  # kiểm tra hết trước, tránh xóa được một nửa
         locks.check_free(to_rel(t), user["username"])
     done = []
@@ -141,7 +154,7 @@ def _copy_or_move(body: CopyMoveBody, user: dict, action: str):
     dest = must_exist(safe_path(body.dest))
     if not dest.is_dir():
         raise HTTPException(400, "Đích phải là thư mục")
-    sources = [not_root(must_exist(safe_path(p))) for p in body.paths]
+    sources = _selected(body.paths)
 
     conflicts = []
     for s in sources:
